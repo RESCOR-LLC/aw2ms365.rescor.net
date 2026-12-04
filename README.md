@@ -4,6 +4,28 @@ Migrate mailboxes from AWS WorkMail to Microsoft 365.
 
 Resilient, checkpointed, resumable. Reads from WorkMail via IMAP, writes to MS365 via EWS. Preserves folder structure and message fidelity.
 
+## Status
+
+- **Current release:** 0.2.1 (2026-11-13), published to GitHub Packages. See [CHANGELOG.md](CHANGELOG.md).
+- **Maintained by** RESCOR LLC. Used by administrators moving mailboxes off AWS WorkMail, which AWS is ending.
+- **Watch:** the tool writes to Microsoft 365 through Exchange Web Services (EWS), which Microsoft is retiring in Exchange Online. Check that EWS still works in your tenant before you start. A Microsoft Graph import path is proposed in [issue #3](https://github.com/RESCOR-LLC/aw2ms365.rescor.net/issues/3).
+
+## Documentation
+
+| Document | For |
+|---|---|
+| [docs/INSTALL.md](docs/INSTALL.md) | Installing, registering the app, creating and verifying the config |
+| [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Every config key, default and secret |
+| [docs/USER-GUIDE.md](docs/USER-GUIDE.md) | Running a migration, for tenant administrators and operators |
+| [docs/migration-guide.md](docs/migration-guide.md) | The whole WorkMail-to-Microsoft 365 move, with lessons learned |
+| [docs/REFERENCE.md](docs/REFERENCE.md) | Commands, exit codes, checkpoint format, error messages |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, data flow, trust boundaries, dependencies |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | Build, test, release, monitoring, retrying failures, recovery |
+| [docs/SECURITY.md](docs/SECURITY.md) | Permissions, data classification, secrets, threats |
+| [docs/TAKEOVER.md](docs/TAKEOVER.md) | Taking over maintenance: state, conventions, known traps |
+
+The index is [docs/README.md](docs/README.md). RESCOR maintainers follow RESCOR's [PROJECT-PATTERNS.md](https://github.com/RESCOR-LLC/plans.rescor.net/blob/main/PROJECT-PATTERNS.md) (a private repository).
+
 ## Who This Is For - PLEASE DO NOT SKIP THIS SECTION!
 
 This tool is designed for **IT administrators and technically proficient users** who are comfortable working in a terminal. While the migration itself is largely automated, setup and troubleshooting require familiarity with:
@@ -110,7 +132,7 @@ The destination mailbox must already exist in MS365. Create it via the MS365 Adm
 
 ### `aw2ms365 init`
 
-Interactive setup — prompts for WorkMail and MS365 credentials, saves config to `~/.aw2ms365/config.yaml` with owner-only permissions (`0600`). Use `--non-interactive` to generate a template for manual editing (also written `0600`).
+Interactive setup — prompts for WorkMail and MS365 credentials, saves config to `~/.aw2ms365/config.yaml` with owner-only permissions (`0600`). To generate a template for manual editing instead (also written `0600`), give the path first: `aw2ms365 init ~/.aw2ms365/config.yaml --non-interactive`. With the flag alone, the template is written to a file named `--non-interactive` in the current directory.
 
 ### `aw2ms365 migrate [config.yaml]`
 
@@ -151,8 +173,10 @@ options:
     - Drafts
   rateLimit: 1                    # messages per second
   maxRetries: 3                   # retries per failed message
-  checkpointDirectory: ~/.aw2ms365/checkpoints
+  checkpointDirectory: /home/you/.aw2ms365/checkpoints   # absolute path: ~ is not expanded
 ```
+
+Every key, its default and its pitfalls are in [docs/CONFIGURATION.md](docs/CONFIGURATION.md). Use a separate config and checkpoint directory for each mailbox.
 
 ## How It Works
 
@@ -173,11 +197,11 @@ Messages are imported with `IsRead=true` to avoid flooding the user's notificati
 Progress is saved in the checkpoint directory (default `~/.aw2ms365/checkpoints/`) as JSON files, one per folder. Each file tracks:
 
 - Total UIDs in the folder
-- Last successfully processed index
+- Position in the folder's sorted UID list of the last message processed
 - Counts of imported / failed / skipped messages
 - List of failed UIDs with error messages and timestamps
 
-If the process crashes or is interrupted, running `aw2ms365 migrate` again picks up exactly where it left off.
+If the process crashes or is interrupted, running `aw2ms365 migrate` again picks up where it left off (from the last save, at most nine messages back). Failed messages are recorded and passed over; re-running does **not** retry them. To retry, see [Retry failed messages](docs/OPERATIONS.md#retry-failed-messages). The file format is in [docs/REFERENCE.md](docs/REFERENCE.md#checkpoint-file-format).
 
 ## Troubleshooting
 
@@ -250,7 +274,7 @@ The client secret may have expired (MS365 secrets have a configurable expiry, de
 
 ### Deduplication
 
-The tool detects duplicate messages by matching the subject line and sent date between the source message and the destination folder. This prevents re-importing messages that already exist, which can happen if:
+The tool detects duplicate messages by searching the destination folder for the longest word of the source message's subject, sent within five minutes of the source message's date. This prevents re-importing messages that already exist, which can happen if:
 - You run the migration from a different machine (each machine has its own checkpoint files)
 - You cleared checkpoints and re-ran the migration
 - A previous partial migration was interrupted
@@ -358,7 +382,7 @@ All aw2ms365 data is stored in `~/.aw2ms365/`:
 ~/.aw2ms365/
 ├── config.yaml      # credentials and settings
 ├── checkpoints/     # per-folder resume state (JSON)
-└── logs/            # migration logs
+└── logs/            # created by init; currently unused (capture output with tee)
 ```
 
 This keeps credentials out of project directories and git repos. The directory is created automatically on first run.
