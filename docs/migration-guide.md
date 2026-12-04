@@ -85,7 +85,7 @@ aw2ms365 migrate     # run or resume migration
 aw2ms365 verify      # compare source and destination counts
 ```
 
-See the [README](../README.md) for detailed setup instructions, including the required MS365 app registration.
+See the [README](../README.md) and [INSTALL.md](INSTALL.md) for detailed setup instructions, including the required MS365 app registration, and the [USER-GUIDE.md](USER-GUIDE.md) for running it.
 
 ## After the Messages Are Moved
 

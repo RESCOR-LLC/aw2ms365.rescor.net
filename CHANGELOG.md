@@ -4,6 +4,10 @@ Notable changes to `@rescor-llc/aw2ms365`. Versions follow [Semantic Versioning]
 
 ## [Unreleased]
 
+### Documentation
+- Added `docs/INSTALL.md`, `CONFIGURATION.md`, `USER-GUIDE.md`, `REFERENCE.md`, `ARCHITECTURE.md`, `OPERATIONS.md`, `SECURITY.md`, `TAKEOVER.md` and a `docs/README.md` index; README gains Status and a documentation map.
+- Corrected documented behavior: `init --non-interactive` needs the path first; `~` in `checkpointDirectory` is not expanded; re-running `migrate` does not retry failed messages; `logs/` is unused; how duplicate detection matches.
+
 ## [0.2.1] - 2026-11-13
 
 ### Security
