@@ -53,7 +53,7 @@ Repository and CI secrets (names only):
 | Name | Where | Used by |
 |---|---|---|
 | `GITHUB_TOKEN` | provided by GitHub Actions per run | `publish.yml` (`packages: write`), CodeQL upload |
-| `NPM_PUBLISH_TOKEN` | repository Actions secret | Nothing since PR #9 removed the npmjs publish job. Kept until the maintainer decides on the old npmjs versions; then delete it and revoke the token at npmjs.com. |
+| `NPM_PUBLISH_TOKEN` | repository Actions secret | Nothing since PR #9 removed the npmjs publish job. The old npmjs versions stay published (owner decision, 2026-12-05), so delete this secret. |
 
 Where RESCOR keeps its own copies of these credentials is recorded in RESCOR's private operating
 records, not in this public repository.

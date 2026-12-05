@@ -8,7 +8,9 @@ Resilient, checkpointed, resumable. Reads from WorkMail via IMAP, writes to MS36
 
 - **Current release:** 0.2.1 (2026-11-13), published to GitHub Packages. See [CHANGELOG.md](CHANGELOG.md).
 - **Maintained by** RESCOR LLC. Used by administrators moving mailboxes off AWS WorkMail, which AWS is ending.
-- **Watch:** the tool writes to Microsoft 365 through Exchange Web Services (EWS), which Microsoft is retiring in Exchange Online. Check that EWS still works in your tenant before you start. A Microsoft Graph import path is proposed in [issue #3](https://github.com/RESCOR-LLC/aw2ms365.rescor.net/issues/3).
+- **EWS caveat — read before you rely on this tool.** The tool writes to Microsoft 365 through Exchange Web Services (EWS), which Microsoft is retiring in Exchange Online. EWS may already be blocked in your tenant, and when it is, every import fails. Test it against a throwaway mailbox before you start. A Microsoft Graph import path is proposed in [issue #3](https://github.com/RESCOR-LLC/aw2ms365.rescor.net/issues/3) but not built.
+- **Known behavior bugs:** among others, re-running `migrate` does not retry failed messages, `migrate` and `verify` exit `0` even when messages failed or counts differ, and checkpoints can skip messages silently if source mail is deleted between runs. Each is listed with its workaround in [docs/TAKEOVER.md](docs/TAKEOVER.md#traps-in-the-code); check results with `verify` and the log, not the exit status.
+- **npmjs.org:** versions up to 0.2.0 stay published there and are not deprecated, but get no updates. Install from GitHub instead (see below).
 
 ## Documentation
 

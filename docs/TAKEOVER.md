@@ -29,7 +29,7 @@ Rules that follow from being public:
 | Open PRs | none other than documentation |
 | Open issues | #1 `imap` → `semver` ReDoS advisory (no fix upstream); #3 Graph import option for full header indexing |
 | Remote branches | `main`, plus merged branches not yet deleted: `ci/cut-actions-minutes`, `ci/drop-public-npm-publish`, `docs/current-state`, `release/0.2.1` |
-| Pending decision | What to do with the old public versions on npmjs.org. The unused `NPM_PUBLISH_TOKEN` Actions secret stays until the owner decides. |
+| npmjs.org | Owner decided (2026-12-05) to leave 0.1.x–0.2.0 published, not deprecated. The unused `NPM_PUBLISH_TOKEN` Actions secret is to be deleted. |
 | In flight | nothing |
 
 ## Conventions that are easy to miss
